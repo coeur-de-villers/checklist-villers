@@ -310,23 +310,20 @@
           bodyFree: "Autre chose signalée :",
           bodyNothing: "Rien à signaler : tout est en place.",
           locale: "fr-FR",
-          soapLevels: ["Plein", "Moitié", "Presque vide"],
-          soapLevelWord: "niveau",
           stateOptions: [
             { key: "low", label: "Presque vide", word: "presque vide" }
           ],
           items: [
-            { main: "Papier toilette", sub: "au moins 6 rouleaux en place, et au moins 4 rouleaux en réserve dans le placard pour pouvoir en remettre. Cochez si l'un des deux manque.", mailSub: "au moins 6 rouleaux en place, et au moins 4 rouleaux en réserve dans le placard pour pouvoir en remettre. Cochez si l'un des deux manque." },
-            { main: "Bidon de savon gel douche", levels: true },
+            { main: "Papier toilette", sub: "Au moins 6 rouleaux.", mailSub: "au moins 6 rouleaux" },
+            { main: "Bidon de savon gel douche", sub: "Moins de la moitié du bidon." },
             { main: "Liquide vaisselle", sub: "Moins d'un quart de la bouteille." },
             { main: "Pastilles lave-vaisselle", sub: "Moins de 5 pastilles." },
             { main: "Produit d'entretien", sub: "Multi-usage, salle de bain, WC. Moins d'un quart de la bouteille.", mailSub: "Multi-usage, salle de bain, WC" },
             { main: "Produit à vitres", sub: "Moins d'un quart du flacon." },
             { main: "Savon pour le sol", sub: "Moins d'un quart de la bouteille." },
-            { main: "Sacs poubelle", sub: "Moins de 5 sacs." },
+            { main: "Sacs poubelle", sub: "Moins d'un paquet." },
             { main: "Linge propre en réserve (draps, serviettes)", sub: "Au moins 3 jeux complets en réserve après le ménage." },
             { main: "Café, sucre et thé", sub: "Moins de 10 doses." },
-            { main: "Vaisselle propre dans le tiroir et dans le placard" },
             { main: "Sopalin", sub: "Au moins 1 rouleau en réserve." }
           ]
         },
@@ -348,23 +345,20 @@
           bodyFree: "Algo mais avisado:",
           bodyNothing: "Nada para avisar: está tudo em ordem.",
           locale: "pt-BR",
-          soapLevels: ["Cheio", "Metade", "Quase vazio"],
-          soapLevelWord: "nível",
           stateOptions: [
             { key: "low", label: "Quase vazio", word: "quase vazio" }
           ],
           items: [
-            { main: "Papel higiênico", sub: "pelo menos 6 rolos no lugar e pelo menos 4 rolos de reserva no armário para repor. Marque se faltar algum dos dois.", mailSub: "pelo menos 6 rolos no lugar e pelo menos 4 rolos de reserva no armário para repor. Marque se faltar algum dos dois." },
-            { main: "Galão de gel de banho", levels: true },
+            { main: "Papel higiênico", sub: "Pelo menos 6 rolos.", mailSub: "pelo menos 6 rolos" },
+            { main: "Galão de gel de banho", sub: "Menos da metade do galão." },
             { main: "Detergente", sub: "Menos de um quarto da garrafa." },
             { main: "Pastilhas para lava-louças", sub: "Menos de 5 pastilhas." },
             { main: "Produto de limpeza", sub: "Multiuso, banheiro, vaso sanitário. Menos de um quarto da garrafa.", mailSub: "Multiuso, banheiro, vaso sanitário" },
             { main: "Limpa-vidros", sub: "Menos de um quarto do frasco." },
             { main: "Sabão para o chão", sub: "Menos de um quarto da garrafa." },
-            { main: "Sacos de lixo", sub: "Menos de 5 sacos." },
+            { main: "Sacos de lixo", sub: "Menos de um pacote." },
             { main: "Roupa de cama e banho limpa de reserva (lençóis, toalhas)", sub: "Pelo menos 3 jogos completos de reserva após a limpeza." },
             { main: "Café, açúcar e chá", sub: "Menos de 10 doses." },
-            { main: "Louça limpa na gaveta e no armário" },
             { main: "Papel toalha", sub: "Pelo menos 1 rolo de reserva." }
           ]
         }
@@ -374,7 +368,6 @@
 
       var lang = "fr";
       var lastMailto = null;
-      var soapLevel = null; // index dans soapLevels, ou null si rien de choisi
       var itemStates = {}; // index produit -> "low" | null
 
       var itemsEl = document.getElementById("items");
@@ -403,28 +396,7 @@
           box.appendChild(group);
           itemsEl.appendChild(box);
 
-          if (item.levels) {
-            // Bidon de savon : trois niveaux, un seul à la fois
-            box.className = "item block" + (soapLevel !== null ? " checked" : "");
-            dict.soapLevels.forEach(function (lvl, li) {
-              var btn = document.createElement("button");
-              btn.type = "button";
-              btn.textContent = lvl;
-              btn.setAttribute("aria-pressed", soapLevel === li ? "true" : "false");
-              btn.addEventListener("click", function () {
-                // Retoucher le niveau choisi le désélectionne
-                soapLevel = (soapLevel === li) ? null : li;
-                group.querySelectorAll("button").forEach(function (b, bi) {
-                  b.setAttribute("aria-pressed", soapLevel === bi ? "true" : "false");
-                });
-                box.classList.toggle("checked", soapLevel !== null);
-              });
-              group.appendChild(btn);
-            });
-            return;
-          }
-
-          // Tous les autres produits : un seul état possible, « Presque vide »
+          // Tous les produits : un seul état possible, « Presque vide »
           box.className = "item block" + (itemStates[i] ? " checked" : "");
           dict.stateOptions.forEach(function (opt) {
             var btn = document.createElement("button");
@@ -445,8 +417,8 @@
       }
 
       function applyLang(newLang) {
-        // Les états choisis (itemStates) et le niveau du bidon de savon
-        // (soapLevel) sont gardés en mémoire : ils survivent au changement de langue.
+        // Les états choisis (itemStates) sont gardés en mémoire :
+        // ils survivent au changement de langue.
         lang = newLang;
         document.documentElement.lang = lang === "pt" ? "pt-BR" : "fr";
         document.getElementById("lang-fr").setAttribute("aria-pressed", lang === "fr" ? "true" : "false");
@@ -482,12 +454,7 @@
         dict.stateOptions.forEach(function (opt) { stateWords[opt.key] = opt.word; });
         var checkedItems = [];
         dict.items.forEach(function (it, i) {
-          if (it.levels) {
-            // Bidon de savon : seulement si un niveau a été choisi
-            if (soapLevel !== null) {
-              checkedItems.push(it.main + " — " + dict.soapLevelWord + " : " + dict.soapLevels[soapLevel]);
-            }
-          } else if (itemStates[i]) {
+          if (itemStates[i]) {
             // Seul le texte prévu pour l'e-mail (mailSub : règle du papier toilette,
             // descriptif du produit d'entretien) est joint au produit ; les indications
             // affichées sous chaque produit restent des aides sur la page.
