@@ -267,7 +267,7 @@
       <!-- Produits -->
       <section aria-labelledby="h-items">
         <h2 id="h-items"><span class="step">1</span><span data-i18n="itemsTitle">Ce qui manque</span></h2>
-        <p class="hint" data-i18n="itemsHint">Touchez l'état de chaque produit : presque vide ou manque. Le reste, rien à signaler.</p>
+        <p class="hint" data-i18n="itemsHint">Touchez « Presque vide » pour chaque produit qui va bientôt manquer. Le reste, rien à signaler.</p>
         <div class="items" id="items"></div>
       </section>
 
@@ -296,7 +296,7 @@
           title: "Consommables à vérifier",
           subtitle: "À la fin du ménage, signalez ce qui manque dans le logement.",
           itemsTitle: "Ce qui manque",
-          itemsHint: "Touchez l'état de chaque produit : presque vide ou manque. Le reste, rien à signaler.",
+          itemsHint: "Touchez « Presque vide » pour chaque produit qui va bientôt manquer. Le reste, rien à signaler.",
           freeLabel: "Autre chose à signaler ?",
           send: "Envoyer le récap",
           recapTitle: "Votre récap",
@@ -313,8 +313,7 @@
           soapLevels: ["Plein", "Moitié", "Presque vide"],
           soapLevelWord: "niveau",
           stateOptions: [
-            { key: "low", label: "Presque vide", word: "presque vide" },
-            { key: "missing", label: "Manque", word: "manque" }
+            { key: "low", label: "Presque vide", word: "presque vide" }
           ],
           items: [
             { main: "Papier toilette", sub: "au moins 6 rouleaux en place, et au moins 4 rouleaux en réserve dans le placard pour pouvoir en remettre. Cochez si l'un des deux manque." },
@@ -336,7 +335,7 @@
           title: "Consumíveis para verificar",
           subtitle: "Ao final da limpeza, avise o que estiver faltando no imóvel.",
           itemsTitle: "O que está faltando",
-          itemsHint: "Toque no estado de cada produto: quase vazio ou falta. O restante, não precisa dizer nada.",
+          itemsHint: "Toque em « Quase vazio » para cada produto que está para acabar. O restante, não precisa dizer nada.",
           freeLabel: "Algo mais para avisar?",
           send: "Enviar o resumo",
           recapTitle: "Seu resumo",
@@ -353,8 +352,7 @@
           soapLevels: ["Cheio", "Metade", "Quase vazio"],
           soapLevelWord: "nível",
           stateOptions: [
-            { key: "low", label: "Quase vazio", word: "quase vazio" },
-            { key: "missing", label: "Falta", word: "falta" }
+            { key: "low", label: "Quase vazio", word: "quase vazio" }
           ],
           items: [
             { main: "Papel higiênico", sub: "pelo menos 6 rolos no lugar e pelo menos 4 rolos de reserva no armário para repor. Marque se faltar algum dos dois." },
@@ -379,7 +377,7 @@
       var lang = "fr";
       var lastMailto = null;
       var soapLevel = null; // index dans soapLevels, ou null si rien de choisi
-      var itemStates = {}; // index produit -> "low" | "missing" | null
+      var itemStates = {}; // index produit -> "low" | null
 
       var itemsEl = document.getElementById("items");
       var recapEl = document.getElementById("recap");
@@ -428,7 +426,7 @@
             return;
           }
 
-          // Tous les autres produits : deux états, un seul à la fois
+          // Tous les autres produits : un seul état possible, « Presque vide »
           box.className = "item block" + (itemStates[i] ? " checked" : "");
           dict.stateOptions.forEach(function (opt) {
             var btn = document.createElement("button");
