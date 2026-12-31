@@ -120,7 +120,7 @@
       }
       .hint { margin: 2px 0 14px 40px; color: var(--ink-soft); font-size: .95rem; }
 
-      .langbar button:focus-visible, .send:focus-visible, .mailagain:focus-visible {
+      .langbar button:focus-visible, .send:focus-visible {
         outline: 3px solid var(--gold);
         outline-offset: 2px;
       }
@@ -204,6 +204,15 @@
         cursor: pointer;
       }
       .send:active { background: var(--navy-deep); }
+      .send:disabled { opacity: .55; cursor: default; }
+      .send-error {
+        display: none;
+        margin: 14px 0 0;
+        color: var(--danger);
+        font-weight: 700;
+        font-size: 1.02rem;
+      }
+      .send-error.show { display: block; }
 
       /* ---------- Récap ---------- */
       .recap {
@@ -229,21 +238,7 @@
         border-radius: 12px;
         padding: 14px 16px;
       }
-      .mailagain {
-        appearance: none;
-        font: inherit;
-        font-weight: 700;
-        font-size: 1.02rem;
-        background: var(--gold);
-        color: #fff;
-        border: 0;
-        border-radius: 12px;
-        padding: 14px 18px;
-        min-height: 52px;
-        width: 100%;
-        cursor: pointer;
-      }
-      .recap .note { margin: 12px 0 0; font-size: .92rem; color: var(--ink-soft); }
+
     </style>
   </head>
   <body>
@@ -265,28 +260,27 @@
       </div>
 
       <!-- Produits -->
-      <section aria-labelledby="h-items">
+      <section id="sec-items" aria-labelledby="h-items">
         <h2 id="h-items"><span class="step">1</span><span data-i18n="itemsTitle">Ce qui manque</span></h2>
         <p class="hint" data-i18n="itemsHint">Touchez « Presque vide » pour chaque produit qui va bientôt manquer. Presque vide = il n'en reste pas assez pour le prochain séjour. Le reste, rien à signaler.</p>
         <div class="items" id="items"></div>
       </section>
 
       <!-- Texte libre -->
-      <section>
+      <section id="sec-free">
         <label for="free" data-i18n="freeLabel">Autre chose à signaler ?</label>
         <textarea id="free" rows="3"></textarea>
       </section>
 
-      <!-- Envoi -->
-      <button type="button" class="send" id="send" data-i18n="send">Envoyer le récap</button>
+      <!-- Validation -->
+      <button type="button" class="send" id="send" data-i18n="send">Valider</button>
+      <p class="send-error" id="sendError" role="alert"></p>
 
       <!-- Récap affiché -->
       <div class="recap" id="recap" aria-live="polite">
-        <h3 data-i18n="recapTitle">Votre récap</h3>
-        <p class="ok" data-i18n="recapOk">Voici ce qui part par e-mail :</p>
+        <h3 id="recapTitle" data-i18n="recapTitle">Votre récap</h3>
+        <p class="ok" data-i18n="recapOk">Voici votre récap :</p>
         <pre id="recapText"></pre>
-        <button type="button" class="mailagain" id="mailagain" data-i18n="mailAgain">Ouvrir ma messagerie pour envoyer</button>
-        <p class="note" data-i18n="recapNote">Votre messagerie s'ouvre avec le message tout prêt, adressé à coeurbnb@gmail.com. Il ne reste qu'à toucher « Envoyer » dans la messagerie.</p>
       </div>
     </div>
 
@@ -298,11 +292,13 @@
           itemsTitle: "Ce qui manque",
           itemsHint: "Touchez « Presque vide » pour chaque produit qui va bientôt manquer. Presque vide = il n'en reste pas assez pour le prochain séjour. Le reste, rien à signaler.",
           freeLabel: "Autre chose à signaler ?",
-          send: "Envoyer le récap",
+          send: "Valider",
+          sending: "Envoi en cours…",
+          sentTitle: "Merci, c'est envoyé ✓",
+          sendError: "L'envoi n'a pas marché. Vérifiez la connexion internet et réessayez.",
+          nothingField: "Rien à signaler : tout est en place.",
           recapTitle: "Votre récap",
-          recapOk: "Voici ce qui part par e-mail :",
-          mailAgain: "Ouvrir ma messagerie pour envoyer",
-          recapNote: "Votre messagerie s'ouvre avec le message tout prêt, adressé à coeurbnb@gmail.com. Il ne reste qu'à toucher « Envoyer » dans la messagerie.",
+          recapOk: "Voici votre récap :",
           subjectWord: "Consommables",
           bodyLodging: "Logement",
           bodyDate: "Date",
@@ -333,11 +329,13 @@
           itemsTitle: "O que está faltando",
           itemsHint: "Toque em « Quase vazio » para cada produto que está para acabar. Quase vazio = não resta o suficiente para a próxima estadia. O restante, não precisa dizer nada.",
           freeLabel: "Algo mais para avisar?",
-          send: "Enviar o resumo",
+          send: "Validar",
+          sending: "A enviar…",
+          sentTitle: "Obrigada, foi enviado ✓",
+          sendError: "O envio não funcionou. Verifique a ligação à internet e tente novamente.",
+          nothingField: "Nada a assinalar: está tudo no lugar.",
           recapTitle: "Seu resumo",
-          recapOk: "Isto é o que será enviado por e-mail:",
-          mailAgain: "Abrir meu e-mail para enviar",
-          recapNote: "Seu e-mail abre com a mensagem pronta, endereçada a coeurbnb@gmail.com. Basta tocar em « Enviar » no e-mail.",
+          recapOk: "Aqui está o seu resumo:",
           subjectWord: "Consumíveis",
           bodyLodging: "Imóvel",
           bodyDate: "Data",
@@ -367,7 +365,6 @@
       var LODGING_NAME = "Cœur de Villers";
 
       var lang = "fr";
-      var lastMailto = null;
       var itemStates = {}; // index produit -> "low" | null
 
       var itemsEl = document.getElementById("items");
@@ -441,11 +438,12 @@
         });
       }
 
+      var ENDPOINT = "https://script.google.com/macros/s/AKfycbxi3wNb3N00-vHVPTLoG1TmwxwceDUdf8MgXnfnbDyZe4kUld21Y873JTnvIuxu3Sux/exec";
+
       function buildMessage() {
         var dict = I18N[lang];
         var name = LODGING_NAME;
         var date = todayStr();
-        var subject = dict.subjectWord + " — " + name + " — " + date;
         var lines = [];
         lines.push(dict.bodyLodging + " : " + name);
         lines.push(dict.bodyDate + " : " + date);
@@ -455,17 +453,20 @@
         var checkedItems = [];
         dict.items.forEach(function (it, i) {
           if (itemStates[i]) {
-            // Seul le texte prévu pour l'e-mail (mailSub : règle du papier toilette,
+            // Seul le texte prévu pour l'envoi (mailSub : règle du papier toilette,
             // descriptif du produit d'entretien) est joint au produit ; les indications
             // affichées sous chaque produit restent des aides sur la page.
             var base = it.mailSub ? it.main + " — " + it.mailSub : it.main;
             checkedItems.push(base + " — " + stateWords[itemStates[i]]);
           }
         });
+        var produits;
         if (checkedItems.length) {
+          produits = checkedItems.join("\n");
           lines.push(dict.bodyMissing);
           checkedItems.forEach(function (t) { lines.push("- " + t); });
         } else {
+          produits = dict.nothingField;
           lines.push(dict.bodyNothing);
         }
         var free = freeEl.value.trim();
@@ -474,24 +475,44 @@
           lines.push(dict.bodyFree);
           lines.push(free);
         }
-        return { subject: subject, body: lines.join("\n") };
+        return { produits: produits, message: free, recap: lines.join("\n") };
       }
 
-      function openMail() {
-        if (lastMailto) window.location.href = lastMailto;
-      }
+      var sendBtn = document.getElementById("send");
+      var sendErrorEl = document.getElementById("sendError");
 
-      document.getElementById("send").addEventListener("click", function () {
+      sendBtn.addEventListener("click", function () {
+        var dict = I18N[lang];
         var msg = buildMessage();
-        lastMailto = "mailto:coeurbnb@gmail.com?subject=" +
-          encodeURIComponent(msg.subject) + "&body=" + encodeURIComponent(msg.body);
-        recapTextEl.textContent = msg.subject + "\n\n" + msg.body;
+        // Le récap reste affiché à l'écran pendant et après la validation.
+        recapTextEl.textContent = msg.recap;
         recapEl.classList.add("show");
-        recapEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        setTimeout(openMail, 700);
-      });
+        sendErrorEl.classList.remove("show");
+        sendErrorEl.textContent = "";
+        sendBtn.disabled = true;
+        sendBtn.textContent = dict.sending;
 
-      document.getElementById("mailagain").addEventListener("click", openMail);
+        var form = new URLSearchParams();
+        form.append("logement", LODGING_NAME);
+        form.append("produits", msg.produits);
+        form.append("message", msg.message);
+
+        fetch(ENDPOINT, { method: "POST", mode: "no-cors", body: form })
+          .then(function () {
+            // Envoi réussi : l'écran de confirmation remplace le formulaire.
+            document.getElementById("sec-items").style.display = "none";
+            document.getElementById("sec-free").style.display = "none";
+            sendBtn.style.display = "none";
+            document.getElementById("recapTitle").textContent = dict.sentTitle;
+            recapEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          })
+          .catch(function () {
+            sendErrorEl.textContent = dict.sendError;
+            sendErrorEl.classList.add("show");
+            sendBtn.disabled = false;
+            sendBtn.textContent = dict.send;
+          });
+      });
 
       buildItems();
     </script>
