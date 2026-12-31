@@ -171,6 +171,41 @@
         outline-offset: 2px;
       }
 
+      /* ---------- Nom de la dame ---------- */
+      .names { display: flex; gap: 10px; flex-wrap: wrap; }
+      .names button {
+        appearance: none;
+        flex: 1 1 0;
+        min-width: 110px;
+        min-height: 64px;
+        font: inherit;
+        font-weight: 800;
+        font-size: 1.2rem;
+        color: var(--ink);
+        background: var(--surface);
+        border: 2.5px solid var(--navy);
+        border-radius: var(--radius);
+        padding: 14px 10px;
+        cursor: pointer;
+      }
+      @media (prefers-color-scheme: dark) { .names button { border-color: var(--gold); } }
+      .names button[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--gold); }
+      @media (prefers-color-scheme: dark) {
+        .names button[aria-pressed="true"] { background: var(--gold); color: #16263c; }
+      }
+      .names button:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 2px;
+      }
+      .send-hint {
+        margin: 0 0 12px;
+        color: var(--ink-soft);
+        font-size: 1.02rem;
+        font-weight: 600;
+        text-align: center;
+      }
+      .send-hint.hide { display: none; }
+
       /* ---------- Texte libre ---------- */
       textarea {
         width: 100%;
@@ -259,9 +294,19 @@
         </div>
       </div>
 
+      <!-- Nom de la dame -->
+      <section id="sec-name" aria-labelledby="h-name">
+        <h2 id="h-name"><span class="step">1</span><span data-i18n="nameTitle">Votre nom</span></h2>
+        <div class="names" id="names" role="group" aria-label="Votre nom / O seu nome">
+          <button type="button" data-name="Katarzyna" aria-pressed="false">Katarzyna</button>
+          <button type="button" data-name="Sophie" aria-pressed="false">Sophie</button>
+          <button type="button" data-name="Mara" aria-pressed="false">Mara</button>
+        </div>
+      </section>
+
       <!-- Produits -->
       <section id="sec-items" aria-labelledby="h-items">
-        <h2 id="h-items"><span class="step">1</span><span data-i18n="itemsTitle">Ce qui manque</span></h2>
+        <h2 id="h-items"><span class="step">2</span><span data-i18n="itemsTitle">Ce qui manque</span></h2>
         <p class="hint" data-i18n="itemsHint">Touchez « Presque vide » pour chaque produit qui va bientôt manquer. Presque vide = il n'en reste pas assez pour le prochain séjour. Le reste, rien à signaler.</p>
         <div class="items" id="items"></div>
       </section>
@@ -273,7 +318,8 @@
       </section>
 
       <!-- Validation -->
-      <button type="button" class="send" id="send" data-i18n="send">Valider</button>
+      <p class="send-hint" id="sendHint" data-i18n="sendHint">Choisissez votre nom pour valider</p>
+      <button type="button" class="send" id="send" data-i18n="send" disabled>Valider</button>
       <p class="send-error" id="sendError" role="alert"></p>
 
       <!-- Récap affiché -->
@@ -289,6 +335,8 @@
         fr: {
           title: "Consommables à vérifier",
           subtitle: "À la fin du ménage, signalez ce qui manque dans le logement.",
+          nameTitle: "Votre nom",
+          sendHint: "Choisissez votre nom pour valider",
           itemsTitle: "Ce qui manque",
           itemsHint: "Touchez « Presque vide » pour chaque produit qui va bientôt manquer. Presque vide = il n'en reste pas assez pour le prochain séjour. Le reste, rien à signaler.",
           freeLabel: "Autre chose à signaler ?",
@@ -301,6 +349,7 @@
           recapOk: "Voici votre récap :",
           subjectWord: "Consommables",
           bodyLodging: "Logement",
+          bodyName: "Nom",
           bodyDate: "Date",
           bodyMissing: "À racheter / à rapporter :",
           bodyFree: "Autre chose signalée :",
@@ -326,6 +375,8 @@
         pt: {
           title: "Consumíveis para verificar",
           subtitle: "Ao final da limpeza, avise o que estiver faltando no imóvel.",
+          nameTitle: "O seu nome",
+          sendHint: "Escolha o seu nome para validar",
           itemsTitle: "O que está faltando",
           itemsHint: "Toque em « Quase vazio » para cada produto que está para acabar. Quase vazio = não resta o suficiente para a próxima estadia. O restante, não precisa dizer nada.",
           freeLabel: "Algo mais para avisar?",
@@ -338,6 +389,7 @@
           recapOk: "Aqui está o seu resumo:",
           subjectWord: "Consumíveis",
           bodyLodging: "Imóvel",
+          bodyName: "Nome",
           bodyDate: "Data",
           bodyMissing: "Para repor / trazer:",
           bodyFree: "Algo mais avisado:",
@@ -366,6 +418,26 @@
 
       var lang = "fr";
       var itemStates = {}; // index produit -> "low" | null
+      var selectedName = null; // nom de la dame, choisi en haut de page
+
+      var sendBtn = document.getElementById("send");
+      var sendHintEl = document.getElementById("sendHint");
+
+      function updateSendState() {
+        // « Valider » reste désactivé tant qu'aucun nom n'est choisi.
+        sendBtn.disabled = !selectedName;
+        sendHintEl.classList.toggle("hide", !!selectedName);
+      }
+
+      document.querySelectorAll("#names button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          selectedName = btn.getAttribute("data-name");
+          document.querySelectorAll("#names button").forEach(function (b) {
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          });
+          updateSendState();
+        });
+      });
 
       var itemsEl = document.getElementById("items");
       var recapEl = document.getElementById("recap");
@@ -446,6 +518,7 @@
         var date = todayStr();
         var lines = [];
         lines.push(dict.bodyLodging + " : " + name);
+        if (selectedName) lines.push(dict.bodyName + " : " + selectedName);
         lines.push(dict.bodyDate + " : " + date);
         lines.push("");
         var stateWords = {};
@@ -475,10 +548,9 @@
           lines.push(dict.bodyFree);
           lines.push(free);
         }
-        return { produits: produits, message: free, recap: lines.join("\n") };
+        return { produits: produits, message: free, nom: selectedName || "", recap: lines.join("\n") };
       }
 
-      var sendBtn = document.getElementById("send");
       var sendErrorEl = document.getElementById("sendError");
 
       sendBtn.addEventListener("click", function () {
@@ -496,10 +568,12 @@
         form.append("logement", LODGING_NAME);
         form.append("produits", msg.produits);
         form.append("message", msg.message);
+        form.append("nom", msg.nom);
 
         fetch(ENDPOINT, { method: "POST", mode: "no-cors", body: form })
           .then(function () {
             // Envoi réussi : l'écran de confirmation remplace le formulaire.
+            document.getElementById("sec-name").style.display = "none";
             document.getElementById("sec-items").style.display = "none";
             document.getElementById("sec-free").style.display = "none";
             sendBtn.style.display = "none";
