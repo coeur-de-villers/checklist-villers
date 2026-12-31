@@ -267,7 +267,7 @@
       <!-- Produits -->
       <section aria-labelledby="h-items">
         <h2 id="h-items"><span class="step">1</span><span data-i18n="itemsTitle">Ce qui manque</span></h2>
-        <p class="hint" data-i18n="itemsHint">Touchez « Presque vide » pour chaque produit qui va bientôt manquer. Le reste, rien à signaler.</p>
+        <p class="hint" data-i18n="itemsHint">Touchez « Presque vide » pour chaque produit qui va bientôt manquer. Presque vide = il n'en reste pas assez pour le prochain séjour. Le reste, rien à signaler.</p>
         <div class="items" id="items"></div>
       </section>
 
@@ -296,7 +296,7 @@
           title: "Consommables à vérifier",
           subtitle: "À la fin du ménage, signalez ce qui manque dans le logement.",
           itemsTitle: "Ce qui manque",
-          itemsHint: "Touchez « Presque vide » pour chaque produit qui va bientôt manquer. Le reste, rien à signaler.",
+          itemsHint: "Touchez « Presque vide » pour chaque produit qui va bientôt manquer. Presque vide = il n'en reste pas assez pour le prochain séjour. Le reste, rien à signaler.",
           freeLabel: "Autre chose à signaler ?",
           send: "Envoyer le récap",
           recapTitle: "Votre récap",
@@ -316,26 +316,26 @@
             { key: "low", label: "Presque vide", word: "presque vide" }
           ],
           items: [
-            { main: "Papier toilette", sub: "au moins 6 rouleaux en place, et au moins 4 rouleaux en réserve dans le placard pour pouvoir en remettre. Cochez si l'un des deux manque." },
+            { main: "Papier toilette", sub: "au moins 6 rouleaux en place, et au moins 4 rouleaux en réserve dans le placard pour pouvoir en remettre. Cochez si l'un des deux manque.", mailSub: "au moins 6 rouleaux en place, et au moins 4 rouleaux en réserve dans le placard pour pouvoir en remettre. Cochez si l'un des deux manque." },
             { main: "Bidon de savon", levels: true },
-            { main: "Liquide vaisselle" },
-            { main: "Pastilles lave-vaisselle" },
-            { main: "Produit d'entretien", sub: "Multi-usage, salle de bain, WC" },
-            { main: "Produit à vitres" },
-            { main: "Savon pour le sol" },
-            { main: "Sacs poubelle" },
-            { main: "Éponges / lavettes" },
-            { main: "Linge propre en réserve (draps, serviettes)", sub: "Assez pour le prochain séjour ?" },
-            { main: "Café, sucre et thé" },
+            { main: "Liquide vaisselle", sub: "Moins d'un quart de la bouteille." },
+            { main: "Pastilles lave-vaisselle", sub: "Moins de 5 pastilles." },
+            { main: "Produit d'entretien", sub: "Multi-usage, salle de bain, WC. Moins d'un quart de la bouteille.", mailSub: "Multi-usage, salle de bain, WC" },
+            { main: "Produit à vitres", sub: "Moins d'un quart du flacon." },
+            { main: "Savon pour le sol", sub: "Moins d'un quart de la bouteille." },
+            { main: "Sacs poubelle", sub: "Moins de 5 sacs." },
+            { main: "Éponges / lavettes", sub: "Plus qu'une propre en réserve." },
+            { main: "Linge propre en réserve (draps, serviettes)", sub: "Au moins 3 jeux complets en réserve après le ménage." },
+            { main: "Café, sucre et thé", sub: "Moins de 5 doses." },
             { main: "Vaisselle propre dans le tiroir et dans le placard" },
-            { main: "Sopalin" }
+            { main: "Sopalin", sub: "Au moins 1 rouleau en réserve." }
           ]
         },
         pt: {
           title: "Consumíveis para verificar",
           subtitle: "Ao final da limpeza, avise o que estiver faltando no imóvel.",
           itemsTitle: "O que está faltando",
-          itemsHint: "Toque em « Quase vazio » para cada produto que está para acabar. O restante, não precisa dizer nada.",
+          itemsHint: "Toque em « Quase vazio » para cada produto que está para acabar. Quase vazio = não resta o suficiente para a próxima estadia. O restante, não precisa dizer nada.",
           freeLabel: "Algo mais para avisar?",
           send: "Enviar o resumo",
           recapTitle: "Seu resumo",
@@ -355,19 +355,19 @@
             { key: "low", label: "Quase vazio", word: "quase vazio" }
           ],
           items: [
-            { main: "Papel higiênico", sub: "pelo menos 6 rolos no lugar e pelo menos 4 rolos de reserva no armário para repor. Marque se faltar algum dos dois." },
+            { main: "Papel higiênico", sub: "pelo menos 6 rolos no lugar e pelo menos 4 rolos de reserva no armário para repor. Marque se faltar algum dos dois.", mailSub: "pelo menos 6 rolos no lugar e pelo menos 4 rolos de reserva no armário para repor. Marque se faltar algum dos dois." },
             { main: "Galão de sabonete líquido", levels: true },
-            { main: "Detergente" },
-            { main: "Pastilhas para lava-louças" },
-            { main: "Produto de limpeza", sub: "Multiuso, banheiro, vaso sanitário" },
-            { main: "Limpa-vidros" },
-            { main: "Sabão para o chão" },
-            { main: "Sacos de lixo" },
-            { main: "Esponjas / panos de limpeza" },
-            { main: "Roupa de cama e banho limpa de reserva (lençóis, toalhas)", sub: "Suficiente para a próxima estadia?" },
-            { main: "Café, açúcar e chá" },
+            { main: "Detergente", sub: "Menos de um quarto da garrafa." },
+            { main: "Pastilhas para lava-louças", sub: "Menos de 5 pastilhas." },
+            { main: "Produto de limpeza", sub: "Multiuso, banheiro, vaso sanitário. Menos de um quarto da garrafa.", mailSub: "Multiuso, banheiro, vaso sanitário" },
+            { main: "Limpa-vidros", sub: "Menos de um quarto do frasco." },
+            { main: "Sabão para o chão", sub: "Menos de um quarto da garrafa." },
+            { main: "Sacos de lixo", sub: "Menos de 5 sacos." },
+            { main: "Esponjas / panos de limpeza", sub: "Só resta uma limpa de reserva." },
+            { main: "Roupa de cama e banho limpa de reserva (lençóis, toalhas)", sub: "Pelo menos 3 jogos completos de reserva após a limpeza." },
+            { main: "Café, açúcar e chá", sub: "Menos de 5 doses." },
             { main: "Louça limpa na gaveta e no armário" },
-            { main: "Papel toalha" }
+            { main: "Papel toalha", sub: "Pelo menos 1 rolo de reserva." }
           ]
         }
       };
@@ -490,8 +490,10 @@
               checkedItems.push(it.main + " — " + dict.soapLevelWord + " : " + dict.soapLevels[soapLevel]);
             }
           } else if (itemStates[i]) {
-            // Le texte de règle éventuel (papier toilette) reste, suivi de l'état choisi
-            var base = it.sub ? it.main + " — " + it.sub : it.main;
+            // Seul le texte prévu pour l'e-mail (mailSub : règle du papier toilette,
+            // descriptif du produit d'entretien) est joint au produit ; les indications
+            // affichées sous chaque produit restent des aides sur la page.
+            var base = it.mailSub ? it.main + " — " + it.mailSub : it.main;
             checkedItems.push(base + " — " + stateWords[itemStates[i]]);
           }
         });
